@@ -1,0 +1,135 @@
+<UI.Theme.scope mode="system" palette="standard" density="compact" class="factory-board">
+  <.project_sidebar
+    projects={@projects}
+    current={@project.slug}
+    manage_projects={@manage_projects}
+  />
+
+  <div class="factory-workspace">
+    <header class="factory-topbar">
+      <div class="factory-location">
+        <span>Projects</span><span aria-hidden="true">/</span><strong>{@project.name}</strong>
+      </div>
+      <div class="project-topbar-actions">
+        <UI.Navigation.link
+          :if={@manage_projects}
+          href={~p"/projects/#{@project.slug}/settings"}
+          variant="secondary"
+        >
+          Settings
+        </UI.Navigation.link>
+        <UI.Navigation.link
+          :if={@flow_editor}
+          href={~p"/projects/#{@project.slug}/flows"}
+          variant="secondary"
+        >
+          Flow Editor <span aria-hidden="true">↗</span>
+        </UI.Navigation.link>
+      </div>
+    </header>
+
+    <main class="project-board">
+      <UI.Layout.page_header title={@project.name} class="project-heading">
+        <:meta :if={@available}>
+          {order_count(@total)}
+        </:meta>
+      </UI.Layout.page_header>
+
+      <UI.Feedback.alert
+        :if={Phoenix.Flash.get(@flash, :error)}
+        id="factory-action-error"
+        tone="danger"
+        urgency="assertive"
+      >
+        {Phoenix.Flash.get(@flash, :error)}
+      </UI.Feedback.alert>
+      <UI.Feedback.alert
+        :if={!@available}
+        id="factory-unavailable"
+        tone="danger"
+        urgency="assertive"
+      >
+        The factory is unavailable.
+      </UI.Feedback.alert>
+      <UI.Feedback.alert
+        :if={@source_failures != []}
+        id="factory-source-error"
+        tone="warning"
+        urgency="polite"
+      >
+        Could not read work orders from {Enum.map_join(@source_failures, ", ", &source_label/1)}.
+      </UI.Feedback.alert>
+
+      <section :if={@available} class="project-orders" aria-labelledby="orders">
+        <div class="project-toolbar">
+          <h2 id="orders">Work orders</h2>
+          <UI.Navigation.nav label="Filter by work type" class="board-filters">
+            <:item :for={{kind, label} <- kinds()}>
+              <UI.Navigation.link
+                href={filter_path(@project.slug, kind, @query)}
+                current={kind == @kind}
+                variant="nav"
+              >
+                {label}
+              </UI.Navigation.link>
+            </:item>
+          </UI.Navigation.nav>
+          <form
+            action={~p"/projects/#{@project.slug}"}
+            method="get"
+            role="search"
+            class="board-search"
+          >
+            <input :if={@kind != ""} type="hidden" name="kind" value={@kind} />
+            <UI.Field.input
+              id="search-work"
+              type="search"
+              name="q"
+              value={@query}
+              placeholder="Search work orders…"
+              aria-label="Search work orders"
+              maxlength="120"
+            />
+            <UI.Button.button type="submit" variant="secondary">Search</UI.Button.button>
+          </form>
+        </div>
+
+        <div :if={@kind != "" || @query != ""} class="board-filter-result">
+          <span>Showing {length(@items)} of {@total} work orders</span>
+          <UI.Navigation.link href={~p"/projects/#{@project.slug}"}>Clear filters</UI.Navigation.link>
+        </div>
+
+        <div class="board-lanes">
+          <section
+            :for={lane <- lanes(@items)}
+            class="board-lane"
+            data-stage={lane.id}
+            aria-labelledby={"lane-#{lane.id}"}
+          >
+            <header class="lane-header">
+              <span class="lane-marker" aria-hidden="true"></span>
+              <h3 id={"lane-#{lane.id}"}>{lane.title}</h3>
+              <span class="lane-count" aria-label={order_count(length(lane.items))}>
+                {length(lane.items)}
+              </span>
+            </header>
+            <div class="lane-cards">
+              <.order_card
+                :for={{order, run} <- lane.items}
+                order={order}
+                run={run}
+                flow_editor={@flow_editor}
+              />
+              <UI.Feedback.empty_state
+                :if={lane.items == []}
+                title={lane.empty}
+                variant="inline"
+                class="lane-empty"
+              />
+            </div>
+          </section>
+        </div>
+      </section>
+    </main>
+  </div>
+</UI.Theme.scope>

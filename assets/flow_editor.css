@@ -1,0 +1,278 @@
+#flow-editor {
+  color: #162923;
+  background: #f1f5f0;
+  min-height: 100vh;
+  font-family: system-ui, sans-serif;
+}
+.studio {
+  max-width: 1680px;
+  margin: 0 auto;
+  padding: 28px clamp(16px, 3vw, 46px);
+}
+.studio-header,
+.studio-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.studio-header {
+  color: #52675f;
+  font-size: 0.9rem;
+}
+.studio a {
+  color: #155e50;
+  text-underline-offset: 0.2em;
+}
+.studio-title {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 18px;
+  margin: 20px 0;
+}
+.studio h1 {
+  margin: 0 0 4px;
+  font-size: clamp(1.65rem, 4vw, 2.3rem);
+  line-height: 1.14;
+  letter-spacing: -0.055em;
+}
+.studio p {
+  margin: 0;
+}
+.studio-title p,
+.step-inspector p {
+  color: #52675f;
+}
+.studio-body {
+  display: grid;
+  grid-template-columns: 190px minmax(0, 1fr) 244px;
+  min-height: 590px;
+  border: 1px solid #abbbb4;
+  border-radius: 12px;
+  overflow: clip;
+  background: #fff;
+}
+.run-body {
+  grid-template-columns: minmax(0, 1fr) 320px;
+}
+.studio-pane {
+  padding: 17px;
+  min-width: 0;
+}
+.flow-list {
+  border-right: 1px solid #c6d4cd;
+}
+.studio-pane:last-child {
+  border-left: 1px solid #c6d4cd;
+}
+.studio-pane h2 {
+  font-size: 0.95rem;
+  margin: 0 0 11px;
+}
+.studio-pane h3 {
+  font-size: 0.88rem;
+  margin: 0 0 10px;
+}
+.studio-pane label {
+  display: block;
+  margin: 15px 0 5px;
+  font-size: 0.83rem;
+  font-weight: 650;
+}
+.studio :is(input, select, textarea, button) {
+  font: inherit;
+}
+.studio :is(input, select, textarea) {
+  width: 100%;
+  padding: 7px 8px;
+  border: 1px solid #9cada5;
+  border-radius: 5px;
+  background: #fff;
+  color: inherit;
+}
+.studio textarea {
+  min-height: 92px;
+  resize: vertical;
+}
+.studio button {
+  min-height: 34px;
+  padding: 6px 10px;
+  border: 1px solid #a8b9b1;
+  border-radius: 5px;
+  background: #fff;
+  color: inherit;
+  cursor: pointer;
+  font-size: 0.84rem;
+  line-height: 1.25;
+}
+.studio button:hover:not(:disabled),
+.studio button[aria-current="true"] {
+  background: #e4eee9;
+}
+.studio button.primary {
+  background: #155e50;
+  color: #fff;
+  border-color: #155e50;
+}
+.studio button.primary:hover:not(:disabled) {
+  background: #0a493d;
+}
+.studio button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.studio :is(button, input, select, textarea, a):focus-visible {
+  outline: 2px solid #276d5c;
+  outline-offset: 2px;
+}
+.flow-list > button {
+  display: block;
+  width: 100%;
+  margin: 6px 0;
+  text-align: left;
+}
+.flow-revisions,
+.step-inspector,
+.run-review {
+  border-top: 1px solid #dce7e0;
+  margin-top: 16px;
+  padding-top: 14px;
+}
+.flow-revisions > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 9px;
+  align-items: center;
+}
+.revision-state {
+  color: #155e50;
+  font-size: 0.76rem;
+  font-weight: 650;
+}
+.flow-canvas {
+  min-height: 590px;
+  background: #edf3ed;
+  position: relative;
+}
+.flow-canvas > p {
+  padding: 16px;
+}
+.step-card {
+  border: 1px solid #8ea59b;
+  border-radius: 8px;
+  background: #fff;
+  width: 172px;
+  padding: 10px 13px;
+  min-height: 62px;
+  color: #22372f;
+}
+.step-card.selected {
+  outline: 2px solid #226656;
+}
+.step-card.problem {
+  border-color: #a33d2d;
+}
+.step-card strong {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.88rem;
+}
+.step-card .step-kind {
+  display: block;
+  margin-bottom: 4px;
+  color: #597167;
+  font-size: 0.71rem;
+}
+.step-review {
+  background: #fff5e8;
+  border-color: #b98349;
+}
+.step-card .react-flow__handle {
+  width: 10px;
+  height: 10px;
+  border: 2px solid white;
+  background: #276d5c;
+}
+.studio .flow-message,
+.flow-errors {
+  background: #e4eee9;
+  border: 1px solid #bfd3c8;
+  border-radius: 6px;
+  padding: 10px 12px;
+  margin: 0 0 12px;
+  font-size: 0.9rem;
+}
+.flow-errors {
+  color: #822d23;
+  border-color: #dba99c;
+  background: #fcf1ed;
+  list-style: none;
+}
+.flow-errors button {
+  margin-right: 8px;
+}
+.step-inspector p,
+.run-evidence {
+  font-size: 0.87rem;
+  line-height: 1.55;
+}
+.step-inspector pre {
+  font-size: 0.72rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: #edf3ed;
+  padding: 9px;
+}
+.step-inspector textarea + button,
+.step-inspector select + button,
+.receipt-link {
+  margin-top: 11px;
+}
+.run-review {
+  margin-top: 0;
+  padding-top: 0;
+  border: 0;
+}
+.run-evidence {
+  white-space: pre-wrap;
+  margin-bottom: 12px !important;
+}
+.receipt-link {
+  display: inline-block;
+}
+@media (max-width: 920px) {
+  .studio-body {
+    grid-template-columns: minmax(0, 1fr) 210px;
+  }
+  .flow-list {
+    grid-column: 1 / -1;
+    border: 0;
+    border-bottom: 1px solid #c6d4cd;
+  }
+  .flow-list > button,
+  .flow-list input {
+    width: auto;
+    display: inline-block;
+    margin: 4px;
+  }
+}
+@media (max-width: 620px) {
+  .studio-title {
+    align-items: start;
+    flex-direction: column;
+  }
+  .studio-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .studio-pane:last-child {
+    border-left: 0;
+    border-top: 1px solid #c6d4cd;
+  }
+  .flow-canvas {
+    min-height: 420px;
+  }
+}

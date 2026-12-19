@@ -1,0 +1,121 @@
+<UI.Theme.scope mode="system" palette="standard" density="compact" class="factory-board">
+  <.project_sidebar
+    projects={@projects}
+    current={@project && @project.slug}
+    manage_projects={true}
+  />
+
+  <div class="factory-workspace">
+    <header class="factory-topbar">
+      <div class="factory-location">
+        <span>Projects</span><span aria-hidden="true">/</span>
+        <strong>{if @project, do: @project.name, else: "New project"}</strong>
+      </div>
+      <UI.Navigation.link
+        :if={@project}
+        href={~p"/projects/#{@project.slug}"}
+        variant="secondary"
+      >
+        Kanban board
+      </UI.Navigation.link>
+    </header>
+
+    <main class="project-board project-settings">
+      <UI.Layout.page_header
+        title={if @project, do: "Project settings", else: "New project"}
+        class="project-heading"
+      />
+
+      <UI.Feedback.alert :if={@error} id="project-form-error" tone="danger" urgency="assertive">
+        {@error}
+      </UI.Feedback.alert>
+
+      <.form
+        :let={form}
+        for={%{}}
+        as={if @project, do: :settings, else: :project}
+        action={if @project, do: ~p"/projects/#{@project.slug}/settings", else: ~p"/projects"}
+        class="project-settings-form"
+      >
+        <div class="project-form-field">
+          <label for={form[:name].id}>Project name</label>
+          <UI.Field.input
+            id={form[:name].id}
+            name={form[:name].name}
+            value={@fields["name"]}
+            required
+            maxlength="80"
+          />
+        </div>
+        <div :if={!@project} class="project-form-field">
+          <label for={form[:slug].id}>Project key</label>
+          <UI.Field.input
+            id={form[:slug].id}
+            name={form[:slug].name}
+            value={@fields["slug"]}
+            required
+            pattern="[a-z0-9]+(-[a-z0-9]+)*"
+            maxlength="80"
+            aria-describedby="project-key-help"
+          />
+          <small id="project-key-help">Use lowercase letters, numbers, and hyphens.</small>
+        </div>
+
+        <fieldset>
+          <legend>Work sources</legend>
+          <p>Leave a source blank to disable it.</p>
+          <label class="project-source-checkbox">
+            <input
+              type="checkbox"
+              name={form[:sample].name}
+              value="1"
+              checked={Map.has_key?(@fields, "sample")}
+            /> Sample work
+          </label>
+          <div class="project-form-field">
+            <label for={form[:github].id}>GitHub repository</label>
+            <UI.Field.input
+              id={form[:github].id}
+              name={form[:github].name}
+              value={@fields["github"]}
+              placeholder="owner/repository"
+            />
+          </div>
+          <div class="project-form-field">
+            <label for={form[:linear].id}>Linear team UUID</label>
+            <UI.Field.input
+              id={form[:linear].id}
+              name={form[:linear].name}
+              value={@fields["linear"]}
+            />
+          </div>
+          <div class="project-form-field">
+            <label for={form[:beadwork].id}>Beadwork checkout path</label>
+            <UI.Field.input
+              id={form[:beadwork].id}
+              name={form[:beadwork].name}
+              value={@fields["beadwork"]}
+              placeholder="/absolute/path/to/checkout"
+            />
+          </div>
+        </fieldset>
+
+        <UI.Button.button type="submit">
+          {if @project, do: "Save settings", else: "Create project"}
+        </UI.Button.button>
+      </.form>
+
+      <section :if={@project} class="project-default-flow" aria-labelledby="default-flow-heading">
+        <h2 id="default-flow-heading">Default flow</h2>
+        <p>
+          {if @revision,
+            do: "#{@revision.draft.name} · Revision #{@revision.number}",
+            else: "Built-in work order"}
+        </p>
+        <UI.Navigation.link :if={@flow_editor} href={~p"/projects/#{@project.slug}/flows"}>
+          Open Flow Editor
+        </UI.Navigation.link>
+      </section>
+    </main>
+  </div>
+</UI.Theme.scope>

@@ -1,0 +1,27 @@
+<aside class="factory-sidebar">
+  <UI.Navigation.link href={~p"/"} class="factory-brand">
+    <span class="factory-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+    <span>Hancho</span>
+  </UI.Navigation.link>
+  <div class="factory-projects">
+    <h2>Projects</h2>
+    <UI.Navigation.nav label="Projects">
+      <:item :for={project <- @projects}>
+        <UI.Navigation.link
+          href={~p"/projects/#{project.slug}"}
+          current={project.slug == @current}
+          variant="nav"
+          class="factory-project-link"
+        >
+          <span class="project-avatar" aria-hidden="true">{String.first(project.name)}</span>
+          <span>{project.name}</span>
+        </UI.Navigation.link>
+      </:item>
+      <:item :if={@manage_projects}>
+        <UI.Navigation.link href={~p"/projects/new"} variant="nav">
+          New project
+        </UI.Navigation.link>
+      </:item>
+    </UI.Navigation.nav>
+  </div>
+</aside>

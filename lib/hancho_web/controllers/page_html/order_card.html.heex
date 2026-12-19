@@ -1,0 +1,105 @@
+<article class="work-order" aria-label={@order.title}>
+  <UI.Layout.panel class="work-order-panel">
+    <div class="work-order-meta">
+      <span class="work-order-id">{@order.id}</span>
+      <UI.Badge.badge tone={if @order.kind == "software", do: "info", else: "neutral"} dot={false}>
+        {String.capitalize(@order.kind)}
+      </UI.Badge.badge>
+    </div>
+
+    <div class="work-order-text">
+      <h4>{@order.title}</h4>
+      <p>{summarize_requirements(@order.requirements)}</p>
+    </div>
+
+    <UI.Navigation.disclosure variant="section" class="work-order-details">
+      <:summary>Order details</:summary>
+      <p :if={long_requirements?(@order.requirements)} class="work-order-artifact">
+        {@order.requirements}
+      </p>
+      <p><strong>Acceptance criteria</strong></p>
+      <p>{@order.acceptance}</p>
+      <p class="work-order-source">
+        <UI.Navigation.link :if={@order.source_url} href={@order.source_url}>
+          {source_label(@order.source)}
+        </UI.Navigation.link>
+        <span :if={!@order.source_url}>{source_label(@order.source)}</span>
+      </p>
+      <p
+        :if={!@flow_editor && @run.state == :completed && @run.outcome[:receipt]}
+        class="work-order-receipt"
+      >
+        Result saved to <code>{@run.outcome.receipt}</code>
+      </p>
+    </UI.Navigation.disclosure>
+
+    <UI.Navigation.disclosure
+      :if={@run.state == :waiting}
+      variant="section"
+      class="work-order-review"
+    >
+      <:summary>Review evidence</:summary>
+      <UI.Review.evidence_panel title={@run.evidence.summary} aria-label="Review evidence">
+        <p class="work-order-artifact">{@run.evidence.artifact}</p>
+      </UI.Review.evidence_panel>
+      <.form for={%{}} action={~p"/projects/#{@order.project}/orders/#{@order.id}/review"}>
+        <UI.Review.action_bar>
+          <UI.Button.button type="submit" name="decision" value="approve">Approve</UI.Button.button>
+          <UI.Button.button type="submit" variant="secondary" name="decision" value="reject">
+            Reject
+          </UI.Button.button>
+        </UI.Review.action_bar>
+      </.form>
+    </UI.Navigation.disclosure>
+
+    <div class="work-order-actions">
+      <.form
+        :if={@run.state == :new}
+        for={%{}}
+        action={~p"/projects/#{@order.project}/orders/#{@order.id}/start"}
+      >
+        <UI.Button.button type="submit">
+          Start work <span aria-hidden="true">→</span>
+        </UI.Button.button>
+      </.form>
+      <.form
+        :if={@run.state == :ready}
+        for={%{}}
+        action={~p"/projects/#{@order.project}/orders/#{@order.id}/resume"}
+      >
+        <UI.Button.button type="submit">Resume</UI.Button.button>
+      </.form>
+      <UI.Badge.badge :if={@run.state == :failed} tone="danger">Failed</UI.Badge.badge>
+      <UI.Badge.badge :if={@run.state in [:uncertain, :unavailable]} tone="warning">
+        Status unavailable
+      </UI.Badge.badge>
+      <UI.Badge.badge
+        :if={@run.state == :completed && @run.outcome.decision == "approve"}
+        tone="success"
+      >
+        Approved
+      </UI.Badge.badge>
+      <UI.Badge.badge
+        :if={@run.state == :completed && @run.outcome.decision == "reject"}
+        tone="neutral"
+      >
+        Rejected
+      </UI.Badge.badge>
+      <UI.Navigation.link
+        :if={@flow_editor && @run[:id]}
+        href={~p"/projects/#{@order.project}/flows/runs/#{@order.id}"}
+      >
+        View flow run
+      </UI.Navigation.link>
+      <UI.Navigation.link
+        :if={
+          @flow_editor && @run.state == :completed &&
+            @run.outcome[:receipt] == "outcomes/#{@run.id}.json"
+        }
+        href={~p"/projects/#{@order.project}/flow-api/runs/#{@order.id}/receipt"}
+      >
+        Open receipt
+      </UI.Navigation.link>
+    </div>
+  </UI.Layout.panel>
+</article>

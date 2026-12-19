@@ -1,58 +1,90 @@
 defmodule Hancho.MixProject do
   use Mix.Project
 
+  # This revision of Jido Connect targets Jido 3.0.0-beta.3.
+  @connect_ref "fe0005fb85cab575381f15b7adb9ee129b08da1c"
+  @connect_repo "https://github.com/agentjido/jido_connect.git"
+
   def project do
     [
       app: :hancho,
-      version: "0.1.0",
-      elixir: "~> 1.20",
+      version: "2.0.0-dev",
+      elixir: "~> 1.19",
       elixirc_paths: elixirc_paths(Mix.env()),
-      escript: [main_module: Hancho.CLI, app: nil, include_priv_for: [:erlexec]],
+      start_permanent: Mix.env() == :prod,
       aliases: aliases(),
-      test_coverage: [summary: [threshold: 65]],
-      deps: deps()
+      deps: deps(),
+      compilers: [:phoenix_live_view] ++ Mix.compilers(),
+      listeners: [Phoenix.CodeReloader]
     ]
   end
 
+  # Configuration for the OTP application.
+  #
+  # Type `mix help compile.app` for more information.
   def application do
-    []
+    [
+      mod: {Hancho.Application, []},
+      extra_applications: [:logger, :runtime_tools]
+    ]
   end
 
   def cli do
-    [preferred_envs: [check: :test]]
-  end
-
-  defp deps do
     [
-      {:bedrock,
-       github: "mikehostetler/bedrock", ref: "84e7cd3c92df39721d7d15718b80befc2f351833"},
-      {:erlexec, "~> 2.7.0", runtime: false},
-      # The pinned Bedrock still requires Hackney 1.x, which cannot use idna 8.
-      {:hackney, "~> 4.12", override: true},
-      {:git, "~> 0.7.0"},
-      {:jason, "~> 1.4"},
-      {:jido_action, "~> 2.3"},
-      {:jido_harness,
-       github: "agentjido/jido_harness", ref: "de86e30cd5b49f2f3e3444318f0a5124d35d02cb"},
-      {:toml_elixir, "~> 3.1"},
-      {:yaml_elixir, "~> 2.12"},
-      {:zoi, "~> 0.18.7"}
+      preferred_envs: [precommit: :test]
     ]
   end
 
+  # Specifies which paths to compile per environment.
   defp elixirc_paths(:test), do: ["lib", "test/support"]
-  defp elixirc_paths(_environment), do: ["lib"]
+  defp elixirc_paths(_), do: ["lib"]
 
+  # Specifies your project dependencies.
+  #
+  # Type `mix help deps` for examples and options.
+  defp deps do
+    [
+      {:phoenix, "~> 1.8.16"},
+      {:jido, "== 3.0.0-beta.3", override: true},
+      {:jido_harness,
+       github: "agentjido/jido_harness", ref: "f810a4ca58e4aa8e783c309fc6a2721c6112f60d"},
+      {:jido_realm,
+       github: "agentjido/jido_realm", ref: "e99e5802644fe775ada851f06ab732fbf49d4feb"},
+      {:jido_connect,
+       git: @connect_repo, ref: @connect_ref, sparse: "apps/jido_connect", override: true},
+      {:jido_connect_github,
+       git: @connect_repo, ref: @connect_ref, sparse: "apps/jido_connect_github"},
+      {:jido_connect_linear,
+       git: @connect_repo, ref: @connect_ref, sparse: "apps/jido_connect_linear"},
+      # Match the pinned Jido Connect override for Arbor MCP and Jidoka UI.
+      {:jsv, "~> 0.28.0", override: true},
+      {:req, "~> 0.7"},
+      {:ash, "~> 3.38"},
+      {:ash_sqlite, "~> 0.3.1"},
+      {:phoenix_html, "~> 4.1"},
+      {:phoenix_live_reload, "~> 1.2", only: :dev},
+      {:phoenix_live_view, "~> 1.2.0"},
+      {:jidoka_ui,
+       github: "agentjido/jidoka_ui", ref: "df6dffbe8479c424475898e285b3117e8059ca1c"},
+      {:telemetry_metrics, "~> 1.0"},
+      {:telemetry_poller, "~> 1.0"},
+      {:jason, "~> 1.2"},
+      {:dns_cluster, "~> 0.2.0"},
+      {:bandit, "~> 1.5"}
+    ]
+  end
+
+  # Aliases are shortcuts or tasks specific to the current project.
+  # For example, to install project dependencies and perform other setup tasks, run:
+  #
+  #     $ mix setup
+  #
+  # See the documentation for `Mix` for more info on aliases.
   defp aliases do
     [
-      check: [
-        "format --check-formatted",
-        "compile --warnings-as-errors",
-        "test --cover --exclude subprocess",
-        "cmd env MIX_ENV=test mix test --only subprocess",
-        "cmd env MIX_ENV=prod mix escript.build",
-        "cmd elixir scripts/escript_smoke.exs"
-      ]
+      setup: ["deps.get", "ash.setup"],
+      test: ["ash.setup --quiet", "test"],
+      precommit: ["compile --warnings-as-errors", "deps.unlock --unused", "format", "test"]
     ]
   end
 end

@@ -1,0 +1,22 @@
+{
+  "name": "hancho-flow-editor",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "esbuild flow_editor.tsx --bundle --minify --outfile=../priv/static/assets/flow-editor.js",
+    "check": "tsc",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "@xyflow/react": "^12.10.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.56.0",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "esbuild": "^0.25.12",
+    "typescript": "^5.9.3"
+  }
+}

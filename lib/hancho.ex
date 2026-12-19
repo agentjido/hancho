@@ -1,8 +1,9 @@
 defmodule Hancho do
-  @moduledoc false
+  @moduledoc """
+  Hancho keeps the contexts that define your domain
+  and business logic.
 
-  @external_resource Path.expand("../mix.exs", __DIR__)
-  @version Mix.Project.config() |> Keyword.fetch!(:version)
-
-  def version, do: @version
+  Contexts are also responsible for managing your data, regardless
+  if it comes from the database, an external API or others.
+  """
 end
