@@ -338,7 +338,8 @@ defmodule Hancho.Workflow.Compiler do
     end)
   end
 
-  defp required?(%Zoi.Types.Default{}), do: false
+  defp required?(%{__struct__: Zoi.Types.Default}), do: false
+  defp required?(%{meta: %{default: {:value, _}}}), do: false
   defp required?(schema), do: schema.meta.required == true
 
   defp contains_reference?(value) when is_binary(value), do: String.starts_with?(value, "$")
